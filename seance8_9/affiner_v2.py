@@ -27,12 +27,15 @@ moteur.enable_input_require_grads() # stope les paramètres de la matrice d'embe
 # la fonction get_peft_model() va créer un adaptateur LoRA pour le moteur et ne va pas modifier les poids du moteur.
 # L'adaptateur va être entraîné et les poids du moteur vont rester inchangés.
 # on va entraîner que les matrices de projection q_proj et v_proj de l'attention, qui sont les plus importantes pour la qualité du modèle.
-moteur = get_peft_model(moteur, LoraConfig(r=16,
-                                           target_modules=["q_proj", "v_proj", "o_proj", "k_proj"],
+moteur = get_peft_model(moteur, LoraConfig(r=8,
+                                           #target_modules=["q_proj", "v_proj", "o_proj", "k_proj"],
+                                           target_modules=["q_proj", "v_proj"],
                                            task_type="CAUSAL_LM",
-                                           lora_alpha=32,
-                                           lora_dropout=0.05,
-                                           use_rslora=True))
+                                           #lora_alpha=32,
+                                           #lora_dropout=0.05,
+                                           #use_rslora=True)
+                                        )
+                       )
 ### Fin modification 2
 
 
@@ -60,10 +63,10 @@ def exemple(paire):
 
 
 # Commencer l'entraînement de l'adaptateur LoRA sur les paires_v2 de demande-réponse.
-paires = json.load(open("paire_v2s.json", encoding="utf-8"))
-adam = torch.optim.AdamW(entraines, lr=1e-4)
+paires = json.load(open("paires.json", encoding="utf-8"))
+adam = torch.optim.AdamW(entraines, lr=2e-4) #lr=1e-4
 random.seed(0)
-for epoque in range(4):
+for epoque in range(2):
     random.shuffle(paires)
     pertes = []
     # on part element par element (stockastique) pour que la perte soit plus stable et que l'adaptateur converge mieux.
