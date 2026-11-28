@@ -7,7 +7,6 @@ from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MOTEUR, SORTIE = sys.argv[1], sys.argv[2]
-FIN = "<|im_end|>" if "Instruct" in MOTEUR else "<|endoftext|>"
 
 tokeniseur = AutoTokenizer.from_pretrained(MOTEUR)
 moteur = AutoModelForCausalLM.from_pretrained(MOTEUR, torch_dtype=torch.bfloat16, device_map="cuda")
@@ -27,7 +26,7 @@ def exemple(paire):
     demande = tokeniseur.apply_chat_template(
         [{"role": "user", "content": paire["demande"]}], tokenize=False, add_generation_prompt=True)
     ids_demande = tokeniseur(demande)["input_ids"]
-    ids = tokeniseur(demande + paire["reponse"] + FIN)["input_ids"]
+    ids = tokeniseur(demande + paire["reponse"] + "<|im_end|>")["input_ids"]
     cibles = [-100] * len(ids_demande) + ids[len(ids_demande):]
     return torch.tensor([ids]).cuda(), torch.tensor([cibles]).cuda()
 
