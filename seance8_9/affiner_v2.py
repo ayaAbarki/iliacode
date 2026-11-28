@@ -18,13 +18,13 @@ moteur.enable_input_require_grads() # stope les paramètres de la matrice d'embe
 # la fonction get_peft_model() va créer un adaptateur LoRA pour le moteur et ne va pas modifier les poids du moteur.
 # L'adaptateur va être entraîné et les poids du moteur vont rester inchangés.
 # on va entraîner que les matrices de projection q_proj et v_proj de l'attention, qui sont les plus importantes pour la qualité du modèle.
-moteur = get_peft_model(moteur, LoraConfig(r=8,
-                                           #target_modules=["q_proj", "v_proj", "o_proj", "k_proj"],
-                                           target_modules=["q_proj", "v_proj"],
+moteur = get_peft_model(moteur, LoraConfig(r=16,
+                                           target_modules=["q_proj", "v_proj", "o_proj", "k_proj"],
+                                           #target_modules=["q_proj", "v_proj"],
                                            task_type="CAUSAL_LM",
-                                           #lora_alpha=32,
-                                           #lora_dropout=0.05,
-                                           #use_rslora=True)
+                                           lora_alpha=32,
+                                           lora_dropout=0.05,
+                                           use_rslora=True
                                         )
                        )
 ### Fin modification 2
@@ -66,7 +66,6 @@ for epoque in range(4):
             entraines,
             max_norm=1.0
         )  # pour éviter que les gradients explosent et que l'adaptateur diverge. On limite la norme des gradients à 1.0
-
 
         adam.step()
         adam.zero_grad() # ne pas stocker les gradients (c'est facultatif, ils ne prennent pas beacoup de mémoire)
