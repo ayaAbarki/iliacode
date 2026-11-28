@@ -4,7 +4,7 @@ import re
 import urllib.request
 from pathlib import Path
 
-ADRESSE = "http://127.0.0.1:8000"
+ADRESSE = "http://127.0.0.1:8000"   # Adresse du serveur qui héberge le moteur.
 FIN = 151645
 LEXIQUE = set(Path(__file__).with_name("lexique.txt").read_text(encoding="utf-8").split())
 
@@ -32,7 +32,7 @@ def demander(texte, type_demande, modele="moteur", n_max=400):
              "seed": 0,
              "stop_token_ids": [FIN]}
     requete = urllib.request.Request(
-        ADRESSE + "/v1/chat/completions", data=json.dumps(corps).encode("utf-8"),
+        ADRESSE + "/v1/chat/completions", data=json.dumps(corps).encode("utf-8"),    # endpoint API auquel le programme envoie les données.
         headers={"Content-Type": "application/json",
                  "Authorization": "Bearer " + os.environ["CLE_ILIACODE"]})
     with urllib.request.urlopen(requete, timeout=300) as reponse:
