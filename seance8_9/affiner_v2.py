@@ -63,10 +63,10 @@ def exemple(paire):
 
 
 # Commencer l'entraînement de l'adaptateur LoRA sur les paires_v2 de demande-réponse.
-paires = json.load(open("paires.json", encoding="utf-8"))
-adam = torch.optim.AdamW(entraines, lr=2e-4) #lr=1e-4
+paires = json.load(open("paires_v2.json", encoding="utf-8"))
+adam = torch.optim.AdamW(entraines, lr=1e-4)
 random.seed(0)
-for epoque in range(2):
+for epoque in range(4):
     random.shuffle(paires)
     pertes = []
     # on part element par element (stockastique) pour que la perte soit plus stable et que l'adaptateur converge mieux.
